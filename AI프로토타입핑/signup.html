@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회원가입 | studywsy</title>
+  <link rel="stylesheet" href="./global.css" />
+</head>
+<body>
+  <!-- 사이드 메뉴 토글 (모바일/태블릿) -->
+  <input type="checkbox" id="side-menu-toggle" class="side-menu-toggle" />
+
+  <!-- 오버레이 -->
+  <label for="side-menu-toggle" class="side-menu-overlay"></label>
+
+  <!-- 사이드 메뉴 -->
+  <aside class="side-menu">
+    <div class="side-menu-header">
+      <span class="side-menu-title">메뉴</span>
+      <label for="side-menu-toggle" class="side-menu-close" aria-label="메뉴 닫기">✕</label>
+    </div>
+    <nav class="side-menu-nav">
+      <a href="#" class="side-menu-item">강의</a>
+      <a href="#" class="side-menu-item">챌린지</a>
+      <a href="#" class="side-menu-item">멘토링</a>
+      <a href="#" class="side-menu-item">클립</a>
+      <a href="#" class="side-menu-item">커뮤니티</a>
+    </nav>
+  </aside>
+
+  <!-- 전체 페이지 래퍼 -->
+  <div class="page-root">
+    <!-- 헤더 컴포넌트 -->
+    <div data-include="./components/header.html"></div>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="page-main">
+      <section class="auth-wrapper" aria-labelledby="signup-title">
+        <div class="auth-card">
+          <header class="auth-header">
+            <h1 id="signup-title" class="auth-title">회원가입</h1>
+            
+          </header>
+
+          <form id="signup-form" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="signup-name" class="field-label">이름</label>
+              <input
+                id="signup-name"
+                name="name"
+                type="text"
+                class="input"
+                placeholder="이름을 입력해주세요."
+                required
+                autocomplete="name"
+              />
+              <p class="field-error" data-error-for="signup-name"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-email" class="field-label">이메일</label>
+              <input
+                id="signup-email"
+                name="email"
+                type="email"
+                class="input"
+                placeholder="example@studywsy.com"
+                required
+                autocomplete="email"
+              />
+              <p class="field-error" data-error-for="signup-email"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-password" class="field-label">비밀번호</label>
+              <input
+                id="signup-password"
+                name="password"
+                type="password"
+                class="input"
+                placeholder="비밀번호 (8자 이상, 영문·숫자 조합)"
+                required
+                autocomplete="new-password"
+              />
+              <p class="field-helper">8자 이상, 영문과 숫자를 조합하여 사용해주세요.</p>
+              <p class="field-error" data-error-for="signup-password"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="signup-password-confirm" class="field-label">비밀번호 확인</label>
+              <input
+                id="signup-password-confirm"
+                name="passwordConfirm"
+                type="password"
+                class="input"
+                placeholder="비밀번호를 다시 입력해주세요."
+                required
+                autocomplete="new-password"
+              />
+              <p class="field-error" data-error-for="signup-password-confirm"></p>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">역할</span>
+              <div class="field-radio-group" role="group" aria-label="역할 선택">
+                <label class="field-radio">
+                  <input
+                    type="radio"
+                    name="role"
+                    value="교육생"
+                    class="radio-input"
+                    required
+                  />
+                  교육생
+                </label>
+                <label class="field-radio">
+                  <input
+                    type="radio"
+                    name="role"
+                    value="강사"
+                    class="radio-input"
+                  />
+                  강사
+                </label>
+              </div>
+              <p class="field-error" data-error-for="signup-role"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="button button-primary button-full">
+                가입완료
+              </button>
+            </div>
+
+            <p
+              id="signup-message"
+              class="form-message"
+              aria-live="polite"
+            ></p>
+          </form>
+
+          <p class="auth-footer-text">
+            이미 계정이 있으신가요?
+            <a href="./login.html" class="auth-link">로그인 하기</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer 컴포넌트 -->
+    <div data-include="./components/footer.html"></div>
+
+    <!-- Bottom Navigation (모바일 전용) -->
+    <nav class="bottom-nav" aria-label="하단 내비게이션">
+      <button class="bottom-nav-item">
+        <span class="bottom-nav-icon">🎓</span>
+        <span class="bottom-nav-label">강의</span>
+      </button>
+      <button class="bottom-nav-item">
+        <span class="bottom-nav-icon">🏁</span>
+        <span class="bottom-nav-label">챌린지</span>
+      </button>
+      <button class="bottom-nav-item">
+        <span class="bottom-nav-icon">🧑‍🏫</span>
+        <span class="bottom-nav-label">멘토링</span>
+      </button>
+      <button class="bottom-nav-item">
+        <span class="bottom-nav-icon">📎</span>
+        <span class="bottom-nav-label">클립</span>
+      </button>
+      <button class="bottom-nav-item">
+        <span class="bottom-nav-icon">👥</span>
+        <span class="bottom-nav-label">커뮤니티</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 공통 HTML include 로더
+      const includeTargets = document.querySelectorAll("[data-include]");
+      includeTargets.forEach(async (el) => {
+        const src = el.getAttribute("data-include");
+        if (!src) return;
+        try {
+          const res = await fetch(src);
+          if (!res.ok) throw new Error(res.statusText);
+          const html = await res.text();
+          el.innerHTML = html;
+        } catch (e) {
+          console.error("Include load failed:", src, e);
+        }
+      });
+
+      const STORAGE_KEY = "studywsy_users";
+
+      const getErrorElement = (name) =>
+        document.querySelector(`.field-error[data-error-for="${name}"]`);
+
+      const setError = (name, message) => {
+        const el = getErrorElement(name);
+        if (!el) return;
+        el.textContent = message || "";
+      };
+
+      const setMessage = (message, type) => {
+        const el = document.getElementById("signup-message");
+        if (!el) return;
+        el.textContent = message || "";
+        el.classList.remove("form-message--success", "form-message--error");
+        if (!message) return;
+        el.classList.add(
+          type === "success" ? "form-message--success" : "form-message--error"
+        );
+      };
+
+      const loadUsers = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const saveUser = (user) => {
+        const users = loadUsers();
+        users.push(user);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+      };
+
+      /** 비밀번호 검증: 최소 8자, 영문·숫자 조합 */
+      const isPasswordValid = (password) => {
+        if (!password || password.length < 8) return false;
+        const hasLetter = /[a-zA-Z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        return hasLetter && hasNumber;
+      };
+
+      const form = document.getElementById("signup-form");
+      if (!form) return;
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const name = (formData.get("name") || "").toString().trim();
+        const email = (formData.get("email") || "").toString().trim().toLowerCase();
+        const password = (formData.get("password") || "").toString();
+        const passwordConfirm = (formData.get("passwordConfirm") || "").toString();
+        const role = (formData.get("role") || "").toString().trim();
+
+        // 에러 영역 초기화
+        ["signup-name", "signup-email", "signup-password", "signup-password-confirm", "signup-role"].forEach((id) => setError(id, ""));
+        setMessage("", "success");
+
+        let hasError = false;
+
+        if (!name) {
+          setError("signup-name", "이름을 입력해주세요.");
+          hasError = true;
+        }
+
+        if (!email) {
+          setError("signup-email", "이메일을 입력해주세요.");
+          hasError = true;
+        }
+
+        if (!role) {
+          setError("signup-role", "역할을 선택해주세요.");
+          hasError = true;
+        }
+
+        // 4-1) 이메일 중복 확인
+        const users = loadUsers();
+        if (users.some((u) => u.email === email)) {
+          setError("signup-email", "이미 가입된 이메일입니다.");
+          setMessage("이미 가입된 이메일입니다.", "error");
+          hasError = true;
+        }
+
+        // 4-2) 비밀번호와 비밀번호 확인 일치
+        if (password !== passwordConfirm) {
+          setError("signup-password-confirm", "비밀번호가 일치하지 않습니다.");
+          setMessage("비밀번호가 일치하지 않습니다.", "error");
+          hasError = true;
+        }
+
+        // 4-3) 비밀번호 8자 이상, 영문·숫자 조합
+        if (!isPasswordValid(password)) {
+          setError("signup-password", "비밀번호는 8자 이상, 영문과 숫자를 조합하여 사용해주세요.");
+          if (!hasError) setMessage("비밀번호는 8자 이상, 영문과 숫자를 조합하여 사용해주세요.", "error");
+          hasError = true;
+        }
+
+        if (hasError) return;
+
+        // 유효성 통과 → DB 저장(프로토타입: localStorage)
+        const userPayload = {
+          name,
+          email,
+          password,
+          role,
+          createdAt: new Date().toISOString(),
+        };
+        if (role === "강사") {
+          userPayload.instructorApprovalStatus = "pending";
+        }
+        saveUser(userPayload);
+
+        setMessage("회원가입이 완료되었습니다.", "success");
+
+        sessionStorage.setItem("studywsy_welcome_name", name);
+
+        // 환영 페이지로 이동
+        setTimeout(() => {
+          window.location.href = "./welcome.html";
+        }, 1200);
+      });
+    });
+  </script>
+</body>
+</html>

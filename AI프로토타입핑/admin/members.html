@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회원관리 | studywsy</title>
+  <link rel="stylesheet" href="../global.css" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-logo">studywsy 관리자</div>
+      <nav class="admin-sidebar-nav">
+        <a href="./index.html" class="admin-sidebar-item">
+          <span class="icon">🏠</span>
+          <span>홈</span>
+        </a>
+        <a href="./members.html" class="admin-sidebar-item is-active">
+          <span class="icon">👥</span>
+          <span>회원관리</span>
+        </a>
+        <a href="./teacherapproval.html" class="admin-sidebar-item">
+          <span class="icon">✅</span>
+          <span>강사승인관리</span>
+        </a>
+        <a href="./videos.html" class="admin-sidebar-item">
+          <span class="icon">🎬</span>
+          <span>동영상 관리</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-header">
+        <span class="admin-header-title">회원관리</span>
+        <span id="admin-user-name" class="admin-header-title"></span>
+        <a href="./login.html" class="admin-btn admin-btn--ghost" id="admin-logout">로그아웃</a>
+      </header>
+
+      <main class="admin-content">
+        <h1 class="admin-page-title section-title">전체 회원 목록</h1>
+        <p class="admin-page-subtitle section-subtitle">
+          교육생과 강사를 포함한 전체 회원을 조회할 수 있습니다.
+        </p>
+
+        <div class="admin-card">
+          <div class="admin-member-search">
+            <input
+              type="search"
+              id="member-search"
+              class="admin-search-input"
+              placeholder="이름, ID, 역할(강사/수강생)으로 검색"
+              autocomplete="off"
+            />
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>이름</th>
+                  <th>ID</th>
+                  <th>역할</th>
+                  <th>가입일</th>
+                  <th>최종방문일</th>
+                </tr>
+              </thead>
+              <tbody id="member-list">
+                <tr><td colspan="5" class="admin-empty">등록된 회원이 없습니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ADMIN_SESSION = "studywsy_admin_session";
+      const USERS_KEY = "studywsy_users";
+
+      function getAdmin() {
+        try { const raw = localStorage.getItem(ADMIN_SESSION); return raw ? JSON.parse(raw) : null; } catch { return null; }
+      }
+      function getUsers() {
+        try { const raw = localStorage.getItem(USERS_KEY); return raw ? JSON.parse(raw) : []; } catch { return []; }
+      }
+
+      const admin = getAdmin();
+      if (!admin || !admin.email) {
+        window.location.href = "./login.html";
+        return;
+      }
+
+      document.getElementById("admin-user-name").textContent = admin.email + " (관리자)";
+      document.getElementById("admin-logout").addEventListener("click", function (e) {
+        e.preventDefault();
+        localStorage.removeItem(ADMIN_SESSION);
+        window.location.href = "./login.html";
+      });
+
+      function getRoleLabel(role) {
+        return role === "강사" ? "강사" : "수강생";
+      }
+
+      function getRoleBadgeClass(role) {
+        return role === "강사" ? "admin-role-badge--instructor" : "admin-role-badge--student";
+      }
+
+      function renderMemberList(list, isFiltered) {
+        const tbody = document.getElementById("member-list");
+        if (!list.length) {
+          const msg = isFiltered ? "검색 결과가 없습니다." : "등록된 회원이 없습니다.";
+          tbody.innerHTML = '<tr><td colspan="5" class="admin-empty">' + msg + "</td></tr>";
+          return;
+        }
+        tbody.innerHTML = list.map(function (u) {
+          const joinDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString("ko-KR") : "-";
+          const lastVisit = u.lastVisitAt ? new Date(u.lastVisitAt).toLocaleDateString("ko-KR") : "-";
+          const roleLabel = getRoleLabel(u.role || "");
+          const roleClass = getRoleBadgeClass(u.role || "");
+          return (
+            "<tr>" +
+            "<td>" + (u.name || "-") + "</td>" +
+            "<td>" + (u.email || "-") + "</td>" +
+            "<td><span class=\"admin-role-badge " + roleClass + "\">" + roleLabel + "</span></td>" +
+            "<td>" + joinDate + "</td>" +
+            "<td>" + lastVisit + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function filterUsers() {
+        const q = (document.getElementById("member-search").value || "").trim().toLowerCase();
+        const all = getUsers();
+        if (!q) {
+          renderMemberList(all, false);
+          return;
+        }
+        const filtered = all.filter(function (u) {
+          const name = (u.name || "").toLowerCase();
+          const email = (u.email || "").toLowerCase();
+          const roleLabel = getRoleLabel(u.role || "").toLowerCase();
+          const roleRaw = (u.role || "").toLowerCase();
+          if (name.indexOf(q) !== -1 || email.indexOf(q) !== -1) return true;
+          if (roleLabel.indexOf(q) !== -1 || roleRaw.indexOf(q) !== -1) return true;
+          return false;
+        });
+        renderMemberList(filtered, true);
+      }
+
+      const users = getUsers();
+      document.getElementById("member-search").addEventListener("input", filterUsers);
+      document.getElementById("member-search").addEventListener("search", filterUsers);
+      renderMemberList(users, false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#" class="logo">studywsy</a>
+
+    <!-- GNB (Desktop Only) -->
+    <nav class="gnb">
+      <a href="#" class="gnb-item is-active">강의</a>
+      <a href="#" class="gnb-item">챌린지</a>
+      <a href="#" class="gnb-item">멘토링</a>
+      <a href="#" class="gnb-item">클립</a>
+      <a href="#" class="gnb-item">커뮤니티</a>
+    </nav>
+
+    <!-- 검색 -->
+    <form class="header-search" role="search">
+      <input type="search" class="header-search-input" placeholder="무엇을 배우고 싶으신가요?" />
+    </form>
+
+    <!-- 우측 아이콘 영역 -->
+    <div class="header-actions">
+      <button class="icon-button header-search-icon" aria-label="검색 열기">
+        🔍
+      </button>
+      <button class="icon-button" aria-label="알림">
+        🔔
+      </button>
+      <button class="icon-button" aria-label="마이페이지">
+        😊
+      </button>
+      <div class="header-auth-guest">
+        <a href="./login.html" class="button button-ghost header-login-button">
+          로그인
+        </a>
+        <a href="./signup.html" class="button button-primary header-login-button">
+          회원가입
+        </a>
+      </div>
+      <div class="header-auth-user" style="display: none;">
+        <a href="./instructor/mypage.html" class="button button-ghost header-mypage-link" style="display: none;">마이페이지</a>
+        <span class="header-user-name"></span>
+        <button type="button" class="button button-ghost header-logout">로그아웃</button>
+      </div>
+
+      <!-- 햄버거 (Tablet / Mobile) -->
+      <label for="side-menu-toggle" class="hamburger" aria-label="메뉴 열기">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<!-- Desktop 전용 GNB 바(헤더 하단) -->
+<nav class="gnb-bar">
+  <div class="gnb-bar-inner">
+    <a href="#" class="gnb-link is-active">홈</a>
+    <a href="#" class="gnb-link">추천 강의</a>
+    <a href="#" class="gnb-link">AI 챌린지</a>
+    <a href="#" class="gnb-link">멘토링</a>
+    <a href="#" class="gnb-link">커뮤니티</a>
+  </div>
+</nav>
+

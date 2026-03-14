@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강사 마이페이지 | studywsy</title>
+  <link rel="stylesheet" href="../global.css" />
+  <style>
+    .instructor-page { max-width: 800px; margin: 0 auto; padding: var(--section-spacing-y) var(--page-horizontal-padding); }
+    .instructor-page h1 { margin: 0 0 8px; font-size: var(--font-h1); }
+    .instructor-page .sub { margin: 0 0 24px; color: var(--color-text-secondary); font-size: 0.9rem; }
+    .instructor-waiting {
+      background: var(--color-primary-light);
+      border: 1px solid var(--color-primary);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      text-align: center;
+      color: #065f46;
+    }
+    .instructor-waiting h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    .instructor-waiting p { margin: 0; font-size: 0.9rem; }
+    .instructor-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .instructor-card h2 { margin: 0 0 16px; font-size: 1rem; }
+    .instructor-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .instructor-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .instructor-table th, .instructor-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--color-border); }
+    .instructor-table th { font-weight: 600; color: var(--color-text-secondary); background: #f9fafb; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 500; }
+    .badge--draft { background: #e5e7eb; color: #4b5563; }
+    .badge--pending { background: #fef3c7; color: #92400e; }
+    .badge--approved { background: #d1fae5; color: #065f46; }
+    .badge--rejected { background: #fee2e2; color: #991b1b; }
+    .instructor-back { margin-bottom: 16px; }
+    .instructor-back a { color: var(--color-primary); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="page-root">
+    <div data-include="../components/header.html"></div>
+    <main class="page-main">
+      <div class="instructor-page">
+        <p class="instructor-back"><a href="../layout.html">← 홈으로</a></p>
+        <h1>강사 마이페이지</h1>
+        <p class="sub" id="sub-title">내 동영상과 승인 현황을 관리합니다.</p>
+
+        <!-- 강사 승인 대기 중일 때 -->
+        <div id="instructor-waiting-block" class="instructor-waiting" style="display: none;">
+          <h2>강사승인 대기중입니다</h2>
+          <p>관리자가 강사 신청을 검토 중입니다. 승인되면 동영상을 업로드하고 승인 요청을 할 수 있습니다.</p>
+        </div>
+
+        <!-- 승인된 강사: 동영상 관리 -->
+        <div id="instructor-approved-block" style="display: none;">
+          <div class="instructor-card">
+            <h2>동영상 목록</h2>
+            <div class="instructor-actions">
+              <button type="button" class="button button-primary" id="btn-add-video">동영상 업로드</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="instructor-table">
+                <thead>
+                  <tr>
+                    <th>제목</th>
+                    <th>등록일</th>
+                    <th>상태</th>
+                    <th>액션</th>
+                  </tr>
+                </thead>
+                <tbody id="instructor-video-list">
+                  <tr><td colspan="4" style="text-align:center; padding:24px; color: var(--color-text-secondary);">등록된 동영상이 없습니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:12px; font-size:0.85rem; color: var(--color-text-secondary);">
+              모든 동영상은 관리자 승인 후 홈페이지에 게시됩니다. 업로드 후 «승인 요청»을 누르면 관리자가 검토합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div data-include="../components/footer.html"></div>
+  </div>
+
+  <!-- 업로드/수정 모달 -->
+  <div id="video-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50; align-items: center; justify-content: center;">
+    <div style="background: var(--color-surface); border-radius: var(--radius-card); padding: 24px; max-width: 400px; width: 90%;">
+      <h3 style="margin: 0 0 16px;">동영상 등록</h3>
+      <form id="video-form">
+        <input type="hidden" id="video-id" name="id" value="" />
+        <div class="form-field" style="margin-bottom:12px;">
+          <label for="video-title" class="field-label">제목</label>
+          <input id="video-title" name="title" type="text" class="input" placeholder="동영상 제목" required />
+        </div>
+        <div class="form-actions" style="display:flex; gap:8px; margin-top:16px;">
+          <button type="submit" class="button button-primary">저장</button>
+          <button type="button" class="button button-ghost" id="video-modal-cancel">취소</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const includeTargets = document.querySelectorAll("[data-include]");
+      includeTargets.forEach(async function (el) {
+        const src = el.getAttribute("data-include");
+        if (!src) return;
+        try {
+          const res = await fetch(src);
+          if (!res.ok) throw new Error(res.statusText);
+          el.innerHTML = await res.text();
+          if (src.includes("header")) {
+            var base = document.querySelector(".site-header");
+            if (base) {
+              base.querySelectorAll("a[href='./login.html']").forEach(function (a) { a.setAttribute("href", "../login.html"); });
+              base.querySelectorAll("a[href='./signup.html']").forEach(function (a) { a.setAttribute("href", "../signup.html"); });
+              base.querySelectorAll("a[href='./layout.html']").forEach(function (a) { a.setAttribute("href", "../layout.html"); });
+              base.querySelectorAll("a[href='./instructor/mypage.html']").forEach(function (a) { a.setAttribute("href", "mypage.html"); });
+            }
+          }
+        } catch (e) { console.error("Include failed:", src, e); }
+      });
+
+      const SESSION_KEY = "studywsy_current_user";
+      const USERS_KEY = "studywsy_users";
+      const VIDEOS_KEY = "studywsy_videos";
+
+      function getCurrentUser() {
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+      }
+      function getUsers() {
+        try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { return []; }
+      }
+      function getVideos() {
+        try { return JSON.parse(localStorage.getItem(VIDEOS_KEY) || "[]"); } catch { return []; }
+      }
+      function saveVideos(videos) {
+        localStorage.setItem(VIDEOS_KEY, JSON.stringify(videos));
+      }
+
+      const user = getCurrentUser();
+      if (!user || !user.email) {
+        window.location.href = "../login.html";
+        return;
+      }
+
+      const users = getUsers();
+      const me = users.find(function (u) { return u.email === user.email; });
+      if (!me || me.role !== "강사") {
+        document.getElementById("sub-title").textContent = "강사 회원만 이용할 수 있습니다.";
+        return;
+      }
+
+      const status = me.instructorApprovalStatus || "pending";
+      const waitingBlock = document.getElementById("instructor-waiting-block");
+      const approvedBlock = document.getElementById("instructor-approved-block");
+
+      if (status !== "approved") {
+        waitingBlock.style.display = "block";
+        approvedBlock.style.display = "none";
+        return;
+      }
+
+      waitingBlock.style.display = "none";
+      approvedBlock.style.display = "block";
+
+      function statusText(s) {
+        if (s === "approved") return "승인됨";
+        if (s === "rejected") return "거절됨";
+        if (s === "pending") return "승인 대기";
+        return "임시저장";
+      }
+      function statusClass(s) {
+        if (s === "approved") return "badge--approved";
+        if (s === "rejected") return "badge--rejected";
+        if (s === "pending") return "badge--pending";
+        return "badge--draft";
+      }
+
+      function renderVideoList() {
+        const videos = getVideos().filter(function (v) { return v.instructorEmail === user.email; });
+        const tbody = document.getElementById("instructor-video-list");
+        if (videos.length === 0) {
+          tbody.innerHTML = "<tr><td colspan=\"4\" style=\"text-align:center; padding:24px; color: var(--color-text-secondary);\">등록된 동영상이 없습니다.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = videos.map(function (v) {
+          const date = v.createdAt ? new Date(v.createdAt).toLocaleDateString("ko-KR") : "-";
+          let actions = "";
+          if (v.status === "draft" || v.status === "rejected") {
+            actions += "<button type=\"button\" class=\"button button-primary\" style=\"margin-right:6px;\" data-request-id=\"" + v.id + "\">승인 요청</button>";
+          }
+          actions += "<button type=\"button\" class=\"button button-ghost\" data-edit-id=\"" + v.id + "\">수정</button>";
+          actions += " <button type=\"button\" class=\"button button-ghost\" data-delete-id=\"" + v.id + "\" style=\"color:#dc2626;\">삭제</button>";
+          return (
+            "<tr>" +
+            "<td>" + (v.title || "-") + "</td>" +
+            "<td>" + date + "</td>" +
+            "<td><span class=\"badge " + statusClass(v.status) + "\">" + statusText(v.status) + "</span></td>" +
+            "<td>" + actions + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        tbody.querySelectorAll("[data-request-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = this.getAttribute("data-request-id");
+            const videos = getVideos();
+            const v = videos.find(function (x) { return String(x.id) === String(id); });
+            if (v && v.instructorEmail === user.email) {
+              v.status = "pending";
+              saveVideos(videos);
+              renderVideoList();
+            }
+          });
+        });
+        tbody.querySelectorAll("[data-edit-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = this.getAttribute("data-edit-id");
+            const videos = getVideos();
+            const v = videos.find(function (x) { return String(x.id) === String(id); });
+            if (v && v.instructorEmail === user.email) {
+              document.getElementById("video-id").value = v.id;
+              document.getElementById("video-title").value = v.title || "";
+              document.getElementById("video-modal").style.display = "flex";
+            }
+          });
+        });
+        tbody.querySelectorAll("[data-delete-id]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = this.getAttribute("data-delete-id");
+            if (!confirm("이 동영상을 삭제할까요?")) return;
+            const videos = getVideos().filter(function (v) { return String(v.id) !== String(id) || v.instructorEmail !== user.email; });
+            saveVideos(videos);
+            renderVideoList();
+          });
+        });
+      }
+
+      renderVideoList();
+
+      document.getElementById("btn-add-video").addEventListener("click", function () {
+        document.getElementById("video-id").value = "";
+        document.getElementById("video-title").value = "";
+        document.getElementById("video-modal").style.display = "flex";
+      });
+
+      document.getElementById("video-modal-cancel").addEventListener("click", function () {
+        document.getElementById("video-modal").style.display = "none";
+      });
+
+      document.getElementById("video-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const id = document.getElementById("video-id").value;
+        const title = (document.getElementById("video-title").value || "").trim();
+        if (!title) return;
+        const videos = getVideos();
+        if (id) {
+          const idx = videos.findIndex(function (v) { return String(v.id) === id && v.instructorEmail === user.email; });
+          if (idx !== -1) {
+            videos[idx].title = title;
+            saveVideos(videos);
+          }
+        } else {
+          videos.push({
+            id: "v_" + Date.now(),
+            instructorEmail: user.email,
+            title: title,
+            createdAt: new Date().toISOString(),
+            status: "draft"
+          });
+          saveVideos(videos);
+        }
+        document.getElementById("video-modal").style.display = "none";
+        renderVideoList();
+      });
+    });
+  </script>
+</body>
+</html>

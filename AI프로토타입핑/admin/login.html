@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>관리자 로그인 | studywsy</title>
+  <link rel="stylesheet" href="../global.css" />
+  <link rel="stylesheet" href="./admin.css" />
+  <style>
+    .admin-auth-wrapper { max-width: 400px; margin: 80px auto; padding: 0 24px; }
+    .admin-auth-card {
+      background: var(--color-surface); border-radius: var(--radius-card);
+      border: 1px solid var(--color-border); padding: 28px 24px;
+    }
+    .admin-auth-title { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; }
+    .admin-auth-sub { margin: 0 0 20px; font-size: 0.9rem; color: var(--color-text-secondary); }
+    .admin-auth-form { display: flex; flex-direction: column; gap: 14px; }
+    .admin-auth-form .input { width: 100%; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--color-border); }
+    .admin-auth-form label { font-size: 0.9rem; font-weight: 500; }
+    .admin-auth-form .button { margin-top: 8px; }
+    .admin-auth-footer { margin-top: 16px; font-size: 0.85rem; color: var(--color-text-secondary); text-align: center; }
+    .admin-auth-footer a { color: var(--color-primary); }
+  </style>
+</head>
+<body>
+  <div class="admin-auth-wrapper">
+    <div class="admin-auth-card">
+      <h1 class="admin-auth-title">관리자 로그인</h1>
+      <p class="admin-auth-sub">최상위 권한 관리자만 접근할 수 있습니다.</p>
+      <form id="admin-login-form" class="admin-auth-form" novalidate>
+        <div class="form-field">
+          <label for="admin-id" class="field-label">ID</label>
+          <input id="admin-id" name="id" type="text" class="input" placeholder="admin" required />
+          <p class="field-error" data-error-for="admin-id"></p>
+        </div>
+        <div class="form-field">
+          <label for="admin-password" class="field-label">비밀번호</label>
+          <input id="admin-password" name="password" type="password" class="input" placeholder="비밀번호" required />
+          <p class="field-error" data-error-for="admin-password"></p>
+        </div>
+        <button type="submit" class="button button-primary button-full">로그인</button>
+        <p id="admin-login-message" class="form-message" aria-live="polite"></p>
+      </form>
+    </div>
+    <p class="admin-auth-footer">
+      <a href="../login.html">일반 사용자 로그인</a>
+    </p>
+  </div>
+  <script>
+    (function () {
+      const ADMIN_SESSION = "studywsy_admin_session";
+      const ADMIN_ID = "admin";
+      const ADMIN_PASSWORD = "1234";
+
+      const form = document.getElementById("admin-login-form");
+      const setError = function (id, msg) {
+        const el = document.querySelector(".field-error[data-error-for=\"" + id + "\"]");
+        if (el) el.textContent = msg || "";
+      };
+      const setMessage = function (msg, type) {
+        const el = document.getElementById("admin-login-message");
+        if (!el) return;
+        el.textContent = msg || "";
+        el.classList.remove("form-message--success", "form-message--error");
+        if (msg) el.classList.add(type === "success" ? "form-message--success" : "form-message--error");
+      };
+
+      const raw = localStorage.getItem(ADMIN_SESSION);
+      if (raw) {
+        try {
+          const sess = JSON.parse(raw);
+          if (sess && sess.email) {
+            window.location.href = "./index.html";
+            return;
+          }
+        } catch (e) {}
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const id = (form.id.value || "").trim();
+        const password = (form.password.value || "").toString();
+        setError("admin-id", "");
+        setError("admin-password", "");
+        setMessage("");
+
+        if (!id) { setError("admin-id", "ID를 입력해주세요."); setMessage("ID를 입력해주세요.", "error"); return; }
+        if (!password) { setError("admin-password", "비밀번호를 입력해주세요."); setMessage("비밀번호를 입력해주세요.", "error"); return; }
+
+        if (id !== ADMIN_ID || password !== ADMIN_PASSWORD) {
+          setMessage("ID 또는 비밀번호가 올바르지 않습니다.", "error");
+          return;
+        }
+
+        localStorage.setItem(ADMIN_SESSION, JSON.stringify({ email: id }));
+        setMessage("로그인되었습니다.", "success");
+        setTimeout(function () { window.location.href = "./index.html"; }, 500);
+      });
+    })();
+  </script>
+</body>
+</html>

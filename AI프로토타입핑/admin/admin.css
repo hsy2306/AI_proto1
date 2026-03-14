@@ -1,0 +1,292 @@
+/* =========================================================
+ * Admin Dashboard - AI 프로토타입핑 관리자 전용
+ * =======================================================*/
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-background, #f9fafb);
+}
+
+.admin-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border-right: 1px solid var(--color-border, #e5e7eb);
+  color: var(--color-text-primary, #1b1f23);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-sidebar-logo {
+  padding: 20px 16px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary, #1b1f23);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.admin-sidebar-nav {
+  padding: 12px 0;
+  flex: 1;
+}
+
+.admin-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  color: var(--color-text-primary, #1b1f23);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-sidebar-item:hover {
+  background-color: var(--color-primary-light, #e6f9f1);
+  color: var(--color-primary, #00c471);
+}
+
+.admin-sidebar-item.is-active {
+  background-color: var(--color-primary-light, #e6f9f1);
+  color: var(--color-primary, #00c471);
+}
+
+.admin-sidebar-item:active {
+  background-color: var(--color-primary, #00c471);
+  color: #ffffff;
+}
+
+.admin-sidebar-item .icon { font-size: 1.1rem; }
+
+.admin-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-header {
+  height: 56px;
+  background-color: var(--color-surface, #fff);
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px;
+  gap: 12px;
+}
+
+.admin-header-title {
+  margin-right: auto;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #1b1f23);
+}
+
+.admin-content {
+  flex: 1;
+  padding: var(--section-spacing-y) var(--page-horizontal-padding);
+  overflow: auto;
+}
+
+.admin-page-title {
+  margin: 0 0 8px;
+  font-size: var(--font-h1);
+  font-weight: 700;
+  color: var(--color-text-primary, #1b1f23);
+}
+
+.admin-page-subtitle {
+  margin: 0 0 20px;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.admin-card {
+  background-color: var(--color-surface, #fff);
+  border-radius: var(--radius-card, 12px);
+  border: 1px solid var(--color-border, #e5e7eb);
+  padding: 20px;
+  margin-bottom: 20px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .admin-card:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.admin-card-title {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #1b1f23);
+}
+
+.admin-table-wrap { overflow-x: auto; }
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+.admin-table th {
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
+  background-color: #f9fafb;
+}
+
+.admin-table tbody tr:hover { background-color: #f9fafb; }
+
+.admin-table .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.admin-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.admin-badge--pending { background-color: #fef3c7; color: #92400e; }
+.admin-badge--approved { background-color: var(--color-primary-light); color: #065f46; }
+.admin-badge--rejected { background-color: #fee2e2; color: #991b1b; }
+.admin-badge--draft { background-color: #e5e7eb; color: #4b5563; }
+
+.admin-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.admin-btn--primary {
+  background-color: var(--color-primary, #00c471);
+  color: #fff;
+}
+
+.admin-btn--primary:hover { background-color: #00a661; }
+
+.admin-btn--danger { background-color: #ef4444; color: #fff; }
+.admin-btn--danger:hover { background-color: #dc2626; }
+
+.admin-btn--ghost {
+  background-color: transparent;
+  border: 1px solid var(--color-border, #e5e7eb);
+  color: var(--color-text-primary);
+}
+
+.admin-btn--ghost:hover { background-color: #f3f4f6; }
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-stat-card {
+  background-color: var(--color-surface, #fff);
+  border-radius: var(--radius-card, 12px);
+  border: 1px solid var(--color-border, #e5e7eb);
+  padding: 16px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .admin-stat-card:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+.admin-stat-label {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #6b7280);
+  margin-bottom: 4px;
+}
+
+.admin-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #1b1f23);
+}
+
+.admin-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 0.9rem;
+}
+
+/* 회원관리 검색바 */
+.admin-member-search {
+  margin-bottom: 16px;
+}
+
+.admin-member-search .admin-search-input {
+  width: 100%;
+  max-width: 320px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  font-size: 0.9rem;
+}
+
+.admin-member-search .admin-search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px rgba(0, 196, 113, 0.25);
+}
+
+.admin-member-search .admin-search-input::placeholder {
+  color: var(--color-text-secondary, #6b7280);
+}
+
+/* 역할 티커(뱃지) - 강사 / 수강생 */
+.admin-role-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-role-badge--instructor {
+  background-color: var(--color-primary-light, #e6f9f1);
+  color: #065f46;
+  border: 1px solid var(--color-primary, #00c471);
+}
+
+.admin-role-badge--student {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #6366f1;
+}
+
+@media (max-width: 767.98px) {
+  .admin-sidebar { width: 64px; }
+  .admin-sidebar-logo span:not(.icon) { display: none; }
+  .admin-sidebar-item span:not(.icon) { display: none; }
+  .admin-content { padding: 16px; }
+}
